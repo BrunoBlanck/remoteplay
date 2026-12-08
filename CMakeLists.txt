@@ -43,17 +43,30 @@ add_executable(remoteplay
   src/main.c
   src/core/log.c
   src/core/fsutil.c
+  src/core/clock.c
+  src/core/stats.c
+  src/core/config.c
+  src/ui/panel.c
+  src/gpu/d3d11.c
+  src/gpu/convert.c
+  src/gpu/xfer.c
+  src/gpu/hybrid.c
+  src/capture/dxgi_dup.c
+  src/capture/synthetic.c
+  src/encode/nvenc.c
+  src/video/video_pipeline.c
   src/net/netinfo.c
   src/net/cert.c
   src/net/server.c
+  src/net/stream_out.c
   ${WEB_ASSETS_C})
 
-target_include_directories(remoteplay PRIVATE src)
+target_include_directories(remoteplay PRIVATE src third_party/nvenc)
 target_compile_definitions(remoteplay PRIVATE
   WIN32_LEAN_AND_MEAN NOMINMAX _WIN32_WINNT=0x0A00 UNICODE _UNICODE
   RP_VERSION="${PROJECT_VERSION}")
 target_link_libraries(remoteplay PRIVATE mongoose mbedtls mbedx509 mbedcrypto
-  ws2_32 iphlpapi bcrypt advapi32 winmm)
+  ws2_32 iphlpapi bcrypt advapi32 winmm d3d11 dxgi dxguid avrt d2d1 dwrite dwmapi windowscodecs ole32 uuid)
 
 if(MSVC)
   set_property(TARGET remoteplay mongoose PROPERTY
@@ -62,5 +75,14 @@ if(MSVC)
 else()
   target_compile_options(remoteplay PRIVATE -Wall -Wextra -Wno-unused-parameter)
   # exe unico: sem DLLs do MinGW (libgcc / winpthread)
-  target_link_options(remoteplay PRIVATE -static -municode)
+  # -mwindows: abre como app de janela (sem console preto atras)
+  target_link_options(remoteplay PRIVATE -static -municode -mwindows)
+endif()
+
+# ------------------------------------------- rp-pattern (ferramenta de teste) ---
+add_executable(rp-pattern tools/pattern.c)
+target_compile_definitions(rp-pattern PRIVATE WIN32_LEAN_AND_MEAN _WIN32_WINNT=0x0A00 UNICODE _UNICODE)
+target_link_libraries(rp-pattern PRIVATE d3d11 dxgi dxguid)
+if(NOT MSVC)
+  target_link_options(rp-pattern PRIVATE -static -municode)
 endif()

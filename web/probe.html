@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>remoteplay · diagnóstico da TV</title>
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header>
+  <h1>remoteplay <span class="tag">Fase 0 · diagnóstico da TV</span></h1>
+  <div id="verdict" class="verdict pending">Testando…</div>
+</header>
+
+<main>
+  <section class="card" id="sec-pad">
+    <h2>🎮 Controle <small>pressione qualquer botão do controle Bluetooth</small></h2>
+    <div id="pads"><p class="muted">Nenhum controle detectado ainda.</p></div>
+    <div class="row-buttons">
+      <button id="btn-rumble">Testar vibração</button>
+      <button id="btn-fullscreen">Testar tela cheia</button>
+    </div>
+    <p class="muted" id="lastkey">Última tecla/controle remoto: —</p>
+  </section>
+
+  <section class="card">
+    <h2>🔐 Ambiente</h2>
+    <table id="t-env"></table>
+  </section>
+
+  <section class="card">
+    <h2>🧩 APIs do navegador</h2>
+    <table id="t-apis"></table>
+  </section>
+
+  <section class="card">
+    <h2>🎞️ Codecs (WebCodecs)</h2>
+    <table id="t-codecs"></table>
+  </section>
+
+  <section class="card">
+    <h2>🌐 Rede (WebSocket seguro até o PC)</h2>
+    <table id="t-net"></table>
+  </section>
+
+  <section class="card">
+    <h2>⏱️ Decodificação real de vídeo 1080p60</h2>
+    <table id="t-decode"></table>
+    <canvas id="preview" width="480" height="270"></canvas>
+  </section>
+
+  <section class="card">
+    <div class="row-buttons">
+      <button id="btn-rerun">Rodar testes de novo</button>
+      <button id="btn-send">Reenviar relatório ao PC</button>
+    </div>
+    <p class="muted" id="report-status">O relatório é enviado automaticamente ao PC no fim dos testes.</p>
+  </section>
+</main>
+
+<script src="/js/probe.js"></script>
+</body>
+</html>
