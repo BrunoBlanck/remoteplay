@@ -1,0 +1,45 @@
+# Gera um .c com todos os arquivos de web/ embutidos como arrays de bytes.
+# Uso: cmake -DWEB_DIR=<dir> -DOUT=<arquivo.c> -P embed_web.cmake
+
+file(GLOB_RECURSE files RELATIVE ${WEB_DIR} ${WEB_DIR}/*)
+list(SORT files)
+
+set(body "// Arquivo gerado por tools/embed_web.cmake. NAO EDITAR.\n")
+string(APPEND body "#include <stddef.h>\n#include \"net/web_assets.h\"\n\n")
+
+set(table "")
+set(i 0)
+foreach(f ${files})
+  file(READ ${WEB_DIR}/${f} hex HEX)
+  string(LENGTH "${hex}" hexlen)
+  math(EXPR size "${hexlen} / 2")
+  string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," hex "${hex}")
+  string(REGEX REPLACE "((0x..,){32})" "\\1\n" hex "${hex}")
+
+  get_filename_component(ext ${f} EXT)
+  string(TOLOWER "${ext}" ext)
+  if(ext STREQUAL ".html")
+    set(mime "text/html; charset=utf-8")
+  elseif(ext STREQUAL ".js")
+    set(mime "text/javascript; charset=utf-8")
+  elseif(ext STREQUAL ".css")
+    set(mime "text/css; charset=utf-8")
+  elseif(ext STREQUAL ".json")
+    set(mime "application/json")
+  elseif(ext STREQUAL ".svg")
+    set(mime "image/svg+xml")
+  elseif(ext STREQUAL ".png")
+    set(mime "image/png")
+  elseif(ext STREQUAL ".ico")
+    set(mime "image/x-icon")
+  else()
+    set(mime "application/octet-stream")
+  endif()
+
+  string(APPEND body "static const unsigned char asset_${i}[] = {\n${hex}0x00};\n")
+  string(APPEND table "  {\"/${f}\", \"${mime}\", asset_${i}, ${size}},\n")
+  math(EXPR i "${i} + 1")
+endforeach()
+
+string(APPEND body "\nconst web_asset WEB_ASSETS[] = {\n${table}  {NULL, NULL, NULL, 0}\n};\n")
+file(WRITE ${OUT} "${body}")
